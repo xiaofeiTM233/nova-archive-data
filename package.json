@@ -1,0 +1,23 @@
+{
+  "name": "nova-archive-data",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build:data": "tsx scripts/build-data-package.ts",
+    "refresh:activity": "tsx --tsconfig tsconfig.app.json scripts/refresh-activity-themes.ts",
+    "pipeline": "tsx scripts/build-pipeline.ts",
+    "serve:data": "tsx scripts/serve-data.ts",
+    "check:sync": "tsx --tsconfig tsconfig.app.json scripts/check-shared-sync.ts",
+    "fetch:sources": "tsx scripts/fetch-sources.ts",
+    "verify:tables": "tsx scripts/verify-tables.ts",
+    "verify:package": "tsx scripts/verify-package.ts",
+    "typecheck": "tsc -b --force",
+    "layout:extract": "python tools/extract_mainline_layout.py"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.2"
+  }
+}

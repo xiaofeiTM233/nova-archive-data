@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run pipeline -- --source remote --deploy public/data",
+  "outputDirectory": "public",
+  "framework": null,
+  "installCommand": "npm ci",
+  "headers": [
+    {
+      "source": "/data/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    }
+  ],
+  "crons": [
+    { "path": "/api/rebuild", "schedule": "0 3 * * *" }
+  ]
+}

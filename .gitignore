@@ -1,0 +1,15 @@
+node_modules
+work
+dist
+
+# 数据包产物不入库（软件不含任何游戏数据）
+pkg
+data-package
+story-data
+sample-package
+# Vercel 构建期生成的数据包
+public/data
+
+# 本地一次性脚本与截图
+*.local
+.DS_Store
