@@ -8,7 +8,7 @@
 | 定时重建 | Vercel Cron 打 `api/rebuild.ts` 路由 | Cron Triggers 直呼 `worker/index.ts` 的 `scheduled` |
 | 跨域头 | `vercel.json` 的 `headers` | `public/_headers` |
 
-`public/data` 已写入 `.gitignore`，仓库里永远没有游戏数据；入库的部署文件只有 `vercel.json`、`api/rebuild.ts`、`wrangler.jsonc`、`worker/index.ts`、`public/_headers`。
+`public/data` 已写入 `.gitignore`，仓库里永远没有游戏数据；入库的部署文件只有 `vercel.json`、`api/rebuild.ts`、`wrangler.jsonc`、`worker/index.ts`、`public/_headers`。包内 JSON 一律紧凑序列化，无需预压 `.gz`：两个平台的边缘都会对文本响应自动 brotli/gzip 压缩，预压缩文件只是重复收益。
 
 ## Vercel
 
@@ -55,7 +55,7 @@ curl -sI https://<域名>/data/text/zh-CN/achievement.json
 
 ### 注意
 
-- 每次重建都会重新上传约 107MB 静态产物；更新频繁时改为把产物推对象存储、静态侧只留 manifest 指针。
+- 每次重建都会重新上传约 63MB 静态产物；更新频繁时改为把产物推对象存储、静态侧只留 manifest 指针。
 - 构建机需能访问 GitHub（稀疏克隆），私有网络环境下会卡在取数步骤。
 - 构建时长与游戏版本无关，实测 remote 模式全链约 6 秒（不含 clone）。
 
@@ -125,6 +125,6 @@ curl -s -X POST -H "Authorization: Bearer <CRON_SECRET>" https://<域名>/api/re
 ### 注意
 
 - 静态资源请求免费不限量；Worker 调用只被 `/api/rebuild` 与每天一次的 Cron 消耗（免费版每日 10 万次）。
-- 免费版单 Worker 限 20,000 个静态文件、单文件 ≤ 25 MiB；当前包 916 个文件、最大单文件约 20.5MB，余量充足，超限时拆分或升级付费版。
+- 免费版单 Worker 限 20,000 个静态文件、单文件 ≤ 25 MiB；当前包 916 个文件、最大单文件约 20.5MB（search-index.json，已紧凑），余量充足，超限时拆分或升级付费版。
 - 构建机需能访问 GitHub（稀疏克隆），与 Vercel 相同。
-- 每次重建同样会重新上传约 107MB 静态产物；Workers 无单项目带宽计费，但更新频繁时可参照 Vercel 的对象存储方案。
+- 每次重建同样会重新上传约 63MB 静态产物；Workers 无单项目带宽计费，但更新频繁时可参照 Vercel 的对象存储方案。

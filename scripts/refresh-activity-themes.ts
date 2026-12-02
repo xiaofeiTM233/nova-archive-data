@@ -43,9 +43,10 @@ if (themes === null) {
 }
 
 mkdirSync(join(outDir, 'catalog'), { recursive: true })
+// 紧凑序列化与 build-data-package 的 writeJson 保持同一口径，避免刷新后字节风格回退
 writeFileSync(
   join(outDir, 'catalog', 'activity-themes.json'),
-  JSON.stringify({ themes }, null, 2) + '\n',
+  JSON.stringify({ themes }) + '\n',
   'utf8',
 )
 
@@ -55,7 +56,7 @@ if (existsSync(manifestPath)) {
     paths?: Record<string, unknown>
   }
   manifest.paths = { ...(manifest.paths ?? {}), activityThemes: 'catalog/activity-themes.json' }
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+  writeFileSync(manifestPath, JSON.stringify(manifest) + '\n', 'utf8')
 }
 
 console.log(`活动期次 ${themes.length} 期，逐篇图 ${themes.reduce((n, t) => n + Object.keys(t.stories).length, 0)} 张`)

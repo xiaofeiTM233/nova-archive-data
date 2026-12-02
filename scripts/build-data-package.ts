@@ -33,8 +33,9 @@ function parseArgs(argv: string[]): Record<string, string | undefined> {
   return args
 }
 
+// 紧凑序列化：包内体积减半、上传更小；verify-package 按语义比对不比缩进，无回归风险
 function writeJson(file: string, data: unknown) {
-  writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8')
+  writeFileSync(file, JSON.stringify(data) + '\n', 'utf8')
 }
 
 const CATEGORY_BY_PREFIX: [RegExp, string][] = [
