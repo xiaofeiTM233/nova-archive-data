@@ -1,0 +1,4 @@
+# 查看器与数据包不同源，必须放行跨域读取；300 秒对齐 vercel.json 的 headers
+/data/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300

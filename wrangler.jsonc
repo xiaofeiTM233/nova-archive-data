@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers 部署配置：public/ 作静态资源分发，worker/ 只处理未命中资源的请求
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nova-archive-data",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./public"
+  },
+  // UTC，与 vercel.json 的 crons 同一时刻触发每日重建
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  }
+}

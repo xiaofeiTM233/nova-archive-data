@@ -39,6 +39,8 @@ npm run verify:package -- --base <基线包> --target <新包>                  
 npm run build:data -- --lua <剧本目录> --preset <preset目录> --lang <文本目录> --data <表目录> --out <输出目录>
 npm run refresh:activity -- --data <表目录> --out <数据包目录>               # 只刷新活动期次对照表
 npm run serve:data                   # 本地静态服务 http://localhost:4174（CORS）
+npm run deploy:cf                  # 出包并部署到 Cloudflare Workers（先 npx wrangler login）
+npm run dev:cf                     # 本地跑 Cloudflare Workers（需先构建 public/data）
 npm run check:sync                   # 校验共享层与查看器一致
 ```
 
@@ -51,6 +53,8 @@ src/parse/     Lua 与 protobuf 字节码解析、活动对照表（仅本仓库
 src/shared/    与查看器共用的纯函数（markup / text-rules / passes）
 src/data/      数据包契约类型与数值表读取层（tables.ts）
 scripts/       构建流水线、取数、验收、静态服务、共享层校验
+api/           Vercel 定时重建路由
+worker/        Cloudflare Workers 部署入口（定时重建路由 + Cron 处理器）
 tools/         arcx 解包脚本（仅 local 模式）
 work/          中间产物与数据包输出（gitignore）
 ```
@@ -59,4 +63,5 @@ work/          中间产物与数据包输出（gitignore）
 
 - 数据包规范：[`data-model.md`](../nova-archive/docs/data-model.md)
 - 解析管线：[`parser.md`](./docs/parser.md)
+- 部署（Vercel / Cloudflare Workers）：[`deploy.md`](./docs/deploy.md)
 - 迁移计划：[`plan-typescript.md`](./docs/plan-typescript.md)
