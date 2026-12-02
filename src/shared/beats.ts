@@ -322,3 +322,75 @@ export function extractDocs(
   }
   return out
 }
+
+// ---------- 随包预置索引的列式序列化 ----------
+// JSON 按对象存 doc 时，~10^5 句重复 11 个字段名的结构开销占文件一半以上，行数组让字段名只在表头落一次；
+// lower 与 text 逐字节重复（见上方 push 里的赋值），不落盘，解码时现算。
+
+export const SEARCH_DOC_FIELDS = [
+  'storyId',
+  'storyTitle',
+  'category',
+  'entry',
+  'kind',
+  'beatIdx',
+  'speaker',
+  'time',
+  'era',
+  'text',
+  'variants',
+] as const
+
+export interface SearchDocsPreset {
+  format: 'columnar-1'
+  fields: readonly string[]
+  docs: unknown[][]
+}
+
+// variants 为 undefined 时落 null，行内位置不能缺省
+export function encodeSearchDocs(docs: readonly SearchDoc[]): SearchDocsPreset {
+  return {
+    format: 'columnar-1',
+    fields: SEARCH_DOC_FIELDS,
+    docs: docs.map((d) => [
+      d.storyId,
+      d.storyTitle,
+      d.category,
+      d.entry,
+      d.kind,
+      d.beatIdx,
+      d.speaker,
+      d.time,
+      d.era,
+      d.text,
+      d.variants ?? null,
+    ]),
+  }
+}
+
+// 只认 columnar-1 与旧版 { docs } 对象数组两种形态；不支持时返回 null，调用方降级到运行时建索引
+export function decodeSearchPreset(json: unknown): SearchDoc[] | null {
+  const preset = json as { format?: unknown; fields?: unknown; docs?: unknown }
+  if (preset.format === 'columnar-1') {
+    if (JSON.stringify(preset.fields) !== JSON.stringify(SEARCH_DOC_FIELDS)) return null
+    if (!Array.isArray(preset.docs)) return null
+    return preset.docs.map((row) => {
+      const text = row[9] as string
+      return {
+        storyId: row[0] as string,
+        storyTitle: row[1] as string,
+        category: row[2] as string,
+        entry: row[3] as SearchDoc['entry'],
+        kind: row[4] as SearchDoc['kind'],
+        beatIdx: row[5] as number,
+        speaker: row[6] as string,
+        time: row[7] as string,
+        era: row[8] as string,
+        text,
+        lower: text.toLowerCase(),
+        variants: row[10] === null ? undefined : (row[10] as string[]),
+      }
+    })
+  }
+  return Array.isArray(preset.docs) && preset.docs.length > 0 ? (preset.docs as SearchDoc[]) : null
+}

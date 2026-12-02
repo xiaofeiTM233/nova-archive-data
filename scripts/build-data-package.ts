@@ -14,7 +14,7 @@ import { isLuasBytes, extractIntroFromLuas } from '../src/parse/luas-strings'
 import { loadChatTable, loadStoryChapterTable, loadStoryTable } from '../src/data/tables'
 import { buildActivityThemes } from '../src/parse/activity-themes'
 import { decodeBytes, plainText, textVariantSlots } from '../src/shared/text-rules'
-import { extractDocs } from '../src/shared/beats'
+import { extractDocs, encodeSearchDocs } from '../src/shared/beats'
 import { indexSpeakerNames } from '../src/data/speakers'
 
 // __PART2__
@@ -1009,8 +1009,8 @@ function main() {
   }
   if (searchDocs.length > 0) {
     mkdirSync(join(outDir, 'search'), { recursive: true })
-    // 索引体积大（~10^5 句），不缩进落盘
-    writeFileSync(join(outDir, 'search', 'search-index.json'), JSON.stringify({ docs: searchDocs }) + '\n', 'utf8')
+    // 列式行存储：字段名只在表头落一次，lower 不落盘，解码见 shared/beats 的 decodeSearchPreset
+    writeFileSync(join(outDir, 'search', 'search-index.json'), JSON.stringify(encodeSearchDocs(searchDocs)) + '\n', 'utf8')
   }
 
   if (args.lang !== undefined) {
