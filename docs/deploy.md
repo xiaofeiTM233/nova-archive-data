@@ -99,7 +99,7 @@ Cron Triggers 每天 03:00 UTC 直呼 Worker 的 `scheduled` 处理器，由它 
 | `DEPLOY_HOOK_URL` | 是 | Settings → Builds → Deploy Hooks 生成的 URL（URL 即凭证，裸 POST 触发；也可填任何 POST 即触发构建的 URL） |
 | `CRON_SECRET` | 否 | 只拦 `/api/rebuild` 的公网请求；`scheduled` 是平台内部调用，不走密钥 |
 
-Git 连接方式在 Worker 的 Settings → Variables and Secrets 配置；CLI 部署方式用 `npx wrangler secret put <名称>`。
+Git 连接方式在 Worker 的 Settings → Variables and Secrets 配置；CLI 部署方式用 `npm run deploy:cf`——它会先跑 `scripts/ensure-cron-secret.ts`，`.dev.vars` 里没有 `CRON_SECRET` 时**自动生成随机占位密钥**并作为 Worker 变量注入，已有则原样复用。
 
 `worker/index.ts` 与 `api/rebuild.ts` 的返回码完全一致：202 已触发，401 密钥不匹配，500 `DEPLOY_HOOK_URL` 未配置，502 Hook 调用失败；`scheduled` 触发失败时直接抛错，Cron 执行会在控制台标记为失败。
 
@@ -124,6 +124,7 @@ curl -s -X POST -H "Authorization: Bearer <CRON_SECRET>" https://<域名>/api/re
 
 ### 注意
 
+- **密钥占位回退**：`npm run deploy:cf` 在 `CRON_SECRET` 缺失时随机生成一个并注入 Worker，公网路由因此总有密钥可校验，不会裸奔；手工直接 `wrangler deploy` 且未配密钥时退回不拦（与 Vercel 一致）。
 - 静态资源请求免费不限量；Worker 调用只被 `/api/rebuild` 与每天一次的 Cron 消耗（免费版每日 10 万次）。
 - 免费版单 Worker 限 20,000 个静态文件、单文件 ≤ 25 MiB；当前包 916 个文件、最大单文件约 10.6MB（search-index.json，列式行存储），余量充足，超限时拆分或升级付费版。
 - 构建机需能访问 GitHub（稀疏克隆），与 Vercel 相同。

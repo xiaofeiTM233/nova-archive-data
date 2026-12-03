@@ -9,7 +9,7 @@
     "refresh:activity": "tsx --tsconfig tsconfig.app.json scripts/refresh-activity-themes.ts",
     "pipeline": "tsx scripts/build-pipeline.ts",
     "serve:data": "tsx scripts/serve-data.ts",
-    "deploy:cf": "npm run pipeline -- --source remote --deploy public/data && wrangler deploy",
+    "deploy:cf": "npm run pipeline -- --source remote --deploy public/data && tsx scripts/deploy-cf.ts",
     "dev:cf": "wrangler dev",
     "check:sync": "tsx --tsconfig tsconfig.app.json scripts/check-shared-sync.ts",
     "fetch:sources": "tsx scripts/fetch-sources.ts",

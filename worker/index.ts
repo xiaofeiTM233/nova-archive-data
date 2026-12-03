@@ -30,8 +30,10 @@ export default {
     if (new URL(request.url).pathname !== '/api/rebuild') {
       return respond(404, { error: 'not found' })
     }
-    const auth = request.headers.get('authorization')
-    if (env.CRON_SECRET !== undefined && env.CRON_SECRET !== '' && auth !== `Bearer ${env.CRON_SECRET}`) {
+    const secret = env.CRON_SECRET
+    // 部署期已保证 CRON_SECRET 存在（缺失时由 scripts/ensure-cron-secret.ts 生成占位密钥），
+    // 这里保留「未配置则不拦」只为兼容手工部署；正常路径下密钥必然存在
+    if (secret !== undefined && secret !== '' && request.headers.get('authorization') !== `Bearer ${secret}`) {
       return respond(401, { error: 'unauthorized' })
     }
     const outcome = await triggerRebuild(env)
